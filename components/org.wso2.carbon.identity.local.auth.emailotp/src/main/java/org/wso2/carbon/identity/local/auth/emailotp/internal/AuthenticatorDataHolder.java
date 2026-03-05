@@ -23,6 +23,8 @@ import org.wso2.carbon.identity.claim.metadata.mgt.ClaimMetadataManagementServic
 import org.wso2.carbon.identity.event.services.IdentityEventService;
 import org.wso2.carbon.identity.governance.IdentityGovernanceService;
 import org.wso2.carbon.identity.handler.event.account.lock.service.AccountLockService;
+import org.wso2.carbon.identity.organization.management.organization.user.sharing.OrganizationUserSharingService;
+import org.wso2.carbon.identity.organization.management.service.OrganizationManager;
 import org.wso2.carbon.idp.mgt.IdpManager;
 import org.wso2.carbon.user.core.service.RealmService;
 
@@ -38,6 +40,8 @@ public class AuthenticatorDataHolder {
     private static IdentityEventService identityEventService;
     private static ClaimMetadataManagementService claimMetadataManagementService;
     private static IdpManager idpManager;
+    private static OrganizationUserSharingService organizationUserSharingService;
+    private static OrganizationManager organizationManager;
 
     private AuthenticatorDataHolder() {
 
@@ -174,5 +178,46 @@ public class AuthenticatorDataHolder {
     public static void setIdentityEventService(IdentityEventService identityEventService) {
 
         AuthenticatorDataHolder.identityEventService = identityEventService;
+    }
+
+    /**
+     * Get OrganizationUserSharingService instance.
+     *
+     * @return OrganizationUserSharingService instance.
+     */
+    public static OrganizationUserSharingService getOrganizationUserSharingService() {
+
+        return organizationUserSharingService;
+    }
+
+    /**
+     * Set OrganizationUserSharingService instance.
+     *
+     * @param organizationUserSharingService OrganizationUserSharingService instance.
+     */
+    public static void setOrganizationUserSharingService(
+            OrganizationUserSharingService organizationUserSharingService) {
+
+        AuthenticatorDataHolder.organizationUserSharingService = organizationUserSharingService;
+    }
+
+    /**
+     * Get OrganizationManager instance.
+     *
+     * @return OrganizationManager instance.
+     */
+    public static OrganizationManager getOrganizationManager() {
+
+        return organizationManager;
+    }
+
+    /**
+     * Set OrganizationManager instance.
+     *
+     * @param organizationManager OrganizationManager instance.
+     */
+    public static void setOrganizationManager(OrganizationManager organizationManager) {
+
+        AuthenticatorDataHolder.organizationManager = organizationManager;
     }
 }

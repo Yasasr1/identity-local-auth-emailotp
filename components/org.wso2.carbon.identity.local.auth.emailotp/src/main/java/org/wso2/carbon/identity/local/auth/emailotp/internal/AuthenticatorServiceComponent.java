@@ -38,6 +38,8 @@ import org.wso2.carbon.identity.handler.event.account.lock.service.AccountLockSe
 import org.wso2.carbon.identity.local.auth.emailotp.EmailOTPAuthenticator;
 import org.wso2.carbon.identity.local.auth.emailotp.EmailOTPExecutor;
 import org.wso2.carbon.identity.local.auth.emailotp.connector.EmailOTPAuthenticatorConfigImpl;
+import org.wso2.carbon.identity.organization.management.organization.user.sharing.OrganizationUserSharingService;
+import org.wso2.carbon.identity.organization.management.service.OrganizationManager;
 import org.wso2.carbon.idp.mgt.IdpManager;
 import org.wso2.carbon.user.core.service.RealmService;
 
@@ -174,5 +176,39 @@ public class AuthenticatorServiceComponent {
     protected void unsetIdentityProviderManagementService(IdpManager idpManager) {
 
         AuthenticatorDataHolder.setIdpManager(null);
+    }
+
+    @Reference(
+            name = "organization.user.sharing.service",
+            service = OrganizationUserSharingService.class,
+            cardinality = ReferenceCardinality.MANDATORY,
+            policy = ReferencePolicy.DYNAMIC,
+            unbind = "unsetOrganizationUserAssociationService")
+    protected void setOrganizationUserAssociationService(
+            OrganizationUserSharingService organizationUserSharingService) {
+
+        AuthenticatorDataHolder.setOrganizationUserSharingService(organizationUserSharingService);
+    }
+
+    protected void unsetOrganizationUserAssociationService(
+            OrganizationUserSharingService organizationUserSharingService) {
+
+        AuthenticatorDataHolder.setOrganizationUserSharingService(null);
+    }
+
+    @Reference(
+            name = "organization.management.service",
+            service = OrganizationManager.class,
+            cardinality = ReferenceCardinality.MANDATORY,
+            policy = ReferencePolicy.DYNAMIC,
+            unbind = "unsetOrganizationManagementService")
+    protected void setOrganizationManagementService(OrganizationManager organizationManager) {
+
+        AuthenticatorDataHolder.setOrganizationManager(organizationManager);
+    }
+
+    protected void unsetOrganizationManagementService(OrganizationManager organizationManager) {
+
+        AuthenticatorDataHolder.setOrganizationManager(null);
     }
 }

@@ -65,6 +65,10 @@ import org.wso2.carbon.identity.local.auth.emailotp.exception.EmailOtpAuthentica
 import org.wso2.carbon.identity.local.auth.emailotp.internal.AuthenticatorDataHolder;
 import org.wso2.carbon.identity.local.auth.emailotp.util.AuthenticatorUtils;
 import org.wso2.carbon.identity.local.auth.emailotp.util.CommonUtils;
+import org.wso2.carbon.identity.organization.management.organization.user.sharing.OrganizationUserSharingService;
+import org.wso2.carbon.identity.organization.management.organization.user.sharing.models.UserAssociation;
+import org.wso2.carbon.identity.organization.management.service.OrganizationManager;
+import org.wso2.carbon.identity.organization.management.service.exception.OrganizationManagementException;
 import org.wso2.carbon.idp.mgt.IdentityProviderManagementException;
 import org.wso2.carbon.user.api.UserRealm;
 import org.wso2.carbon.user.api.UserStoreException;
@@ -242,10 +246,26 @@ public class EmailOTPAuthenticator extends AbstractApplicationAuthenticator
                 context.setProperty(IS_USER_NAME_RESOLVED, false);
             }
             if (user != null) {
+                // TODO: Resident user resolution should be handled with a config.
+                user = handleSharedUser(user, authenticatedUser, context);
                 UserCoreUtil.setDomainInThreadLocal(user.getUserStoreDomain());
                 authenticatedUser =
                         AuthenticatedUser.createLocalAuthenticatedUserFromSubjectIdentifier(
                                 user.getFullQualifiedUsername());
+                if (!StringUtils.equals(user.getTenantDomain(), context.getTenantDomain())) {
+                    OrganizationManager organizationManager = AuthenticatorDataHolder.getOrganizationManager();
+                    authenticatedUser.setSharedUser(true);
+                    try {
+                        authenticatedUser.setUserResidentOrganization(organizationManager.resolveOrganizationId(
+                                user.getTenantDomain()));
+                        authenticatedUser.setAccessingOrganization(organizationManager.resolveOrganizationId(
+                                context.getTenantDomain()));
+                    } catch (OrganizationManagementException e) {
+                        throw new AuthenticationFailedException(
+                                String.format("Error while resolving organization for tenant domain: %s",
+                                        user.getTenantDomain()), e);
+                    }
+                }
                 context.setSubject(authenticatedUser);
                 authenticatedUserFromContext = authenticatedUser;
             }
@@ -2069,5 +2089,31 @@ public class EmailOTPAuthenticator extends AbstractApplicationAuthenticator
             throw handleAuthErrorScenario(AuthenticatorConstants.ErrorMessages.ERROR_CODE_ERROR_GETTING_CONFIG,
                     context);
         }
+    }
+
+    private User handleSharedUser(User user, AuthenticatedUser authenticatedUser, AuthenticationContext context)
+            throws AuthenticationFailedException {
+
+        OrganizationUserSharingService
+                organizationUserSharingService = AuthenticatorDataHolder.getOrganizationUserSharingService();
+        OrganizationManager organizationManager = AuthenticatorDataHolder.getOrganizationManager();
+
+        try {
+            String accessingOrgId = organizationManager.resolveOrganizationId(context.getTenantDomain());
+            UserAssociation userAssociation =
+                    organizationUserSharingService.getUserAssociation(user.getUserID(), accessingOrgId);
+            if (userAssociation != null &&
+                    !StringUtils.equals(userAssociation.getUserResidentOrganizationId(), accessingOrgId)) {
+                authenticatedUser.setTenantDomain(organizationManager.resolveTenantDomain(
+                        userAssociation.getUserResidentOrganizationId()));
+                return getUser(authenticatedUser, context);
+            }
+        } catch (OrganizationManagementException e) {
+            throw new AuthenticationFailedException(
+                    String.format("Error while resolving organization for tenant domain: %s",
+                            context.getTenantDomain()), e);
+        }
+
+        return user;
     }
 }

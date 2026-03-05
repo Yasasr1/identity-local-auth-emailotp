@@ -27,13 +27,13 @@
     <groupId>org.wso2.carbon.identity.local.auth.emailotp</groupId>
     <artifactId>identity-local-auth-emailotp</artifactId>
     <packaging>pom</packaging>
-    <version>1.0.55-SNAPSHOT</version>
+    <version>1.0.55</version>
     <name>WSO2 Carbon - Email OTP Authenticator</name>
     <scm>
         <url>https://github.com/wso2-extensions/identity-local-auth-emailotp.git</url>
         <developerConnection>scm:git:https://github.com/wso2-extensions/identity-local-auth-emailotp.git</developerConnection>
         <connection>scm:git:https://github.com/wso2-extensions/identity-local-auth-emailotp.git</connection>
-        <tag>HEAD</tag>
+        <tag>v1.0.55</tag>
     </scm>
     <modules>
         <module>components/org.wso2.carbon.identity.local.auth.emailotp</module>
@@ -41,6 +41,16 @@
     </modules>
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.wso2.carbon.identity.organization.management.core</groupId>
+                <artifactId>org.wso2.carbon.identity.organization.management.service</artifactId>
+                <version>${org.wso2.carbon.identity.organization.management.core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.wso2.carbon.identity.organization.management</groupId>
+                <artifactId>org.wso2.carbon.identity.organization.management.organization.user.sharing</artifactId>
+                <version>${org.mgt.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.wso2.carbon.identity.local.auth.emailotp</groupId>
                 <artifactId>org.wso2.carbon.identity.local.auth.emailotp</artifactId>
@@ -322,7 +332,7 @@
         <identity.auth.otp.commons.version.range>[1.0.0, 2.0.0)</identity.auth.otp.commons.version.range>
 
         <carbon.kernel.version>4.9.10</carbon.kernel.version>
-        <carbon.identity.framework.version>7.8.550</carbon.identity.framework.version>
+        <carbon.identity.framework.version>7.8.677</carbon.identity.framework.version>
         <carbon.identity.governance.version>1.11.122</carbon.identity.governance.version>
         <carbon.identity.handler.event.account.lock.version>1.8.2</carbon.identity.handler.event.account.lock.version>
         <carbon.extension.identity.helper.version>1.0.12</carbon.extension.identity.helper.version>
@@ -330,6 +340,12 @@
         <identity.auth.otp.commons.version>1.0.22</identity.auth.otp.commons.version>
         <owasp.encoder.version>1.2.0.wso2v1</owasp.encoder.version>
         <mockito-inline.version>3.8.0</mockito-inline.version>
+        <org.mgt.version>2.0.24</org.mgt.version>
+        <org.wso2.identity.organization.mgt.imp.pkg.version.range>[1.0.0,3.0.0)</org.wso2.identity.organization.mgt.imp.pkg.version.range>
+        <org.wso2.carbon.identity.organization.management.core.version>1.1.48
+        </org.wso2.carbon.identity.organization.management.core.version>
+        <org.wso2.carbon.identity.organization.management.core.version.range>[1.0.0, 2.0.0)
+        </org.wso2.carbon.identity.organization.management.core.version.range>
 
         <maven.checkstyleplugin.version>3.1.0</maven.checkstyleplugin.version>
         <findsecbugs-plugin.version>1.10.1</findsecbugs-plugin.version>
